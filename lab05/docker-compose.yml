@@ -1,0 +1,23 @@
+services:
+  train:
+    build: .
+    env_file: .env.train
+    # Cały pipeline: dane -> trening -> ewaluacja
+    command: sh -c "rm -f results/wyniki.txt && python data_prep.py && python train.py && python evaluate.py"
+    volumes:
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./results:/app/results
+    mem_limit: 512m
+    cpus: 1.0
+
+  results:
+    image: python:3.12-slim
+    command: python /app/serve_results.py
+    volumes:
+      - ./serve_results.py:/app/serve_results.py:ro
+      - ./results:/results:ro
+    ports:
+      - "8000:8000"
+    depends_on:
+      - train
