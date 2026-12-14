@@ -1,0 +1,11 @@
+services:
+  app:
+    build: .
+    environment:
+      - GREETING=Witaj z docker compose
+    # Po zapisaniu wyniku kontener udostępnia katalog /data przez HTTP
+    command: sh -c "python app.py && python -m http.server 8000 --directory /data"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./dane:/data
