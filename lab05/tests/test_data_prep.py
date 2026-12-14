@@ -12,7 +12,7 @@ def df():
 
 def test_split_test_size(df):
     X_train, X_test, y_train, y_test = split_data(df, test_size=0.2, seed=42)
-    assert len(X_test) == pytest.approx(len(df) * 0.5, abs=1)
+    assert len(X_test) == pytest.approx(len(df) * 0.2, abs=1)
 
 
 def test_split_sum_equals_whole(df):
