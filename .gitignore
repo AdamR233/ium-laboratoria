@@ -10,3 +10,4 @@ lab*/models/*
 !lab*/models/.gitkeep
 
 .env
+lab*/results/
