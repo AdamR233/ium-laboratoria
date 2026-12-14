@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-train:
+    runs-on: ubuntu-latest
+    # Ten sam obraz bazowy co w Dockerfile z lab 5
+    container:
+      image: python:3.12-slim
+    defaults:
+      run:
+        working-directory: lab05
+    # Konfiguracja pipeline'u (zwykłe zmienne, nie sekrety)
+    env:
+      DATA_PATH: data/wine.csv
+      MODEL_PATH: models/model.pkl
+      RESULTS_PATH: results/wyniki.txt
+      TEST_SIZE: "0.2"
+      RANDOM_SEED: "42"
+      C: "1.0"
+      MAX_ITER: "1000"
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+
+      - name: Cache zależności
+        uses: actions/cache@v4
+        with:
+          path: lab05/.venv
+          key: venv-${{ hashFiles('lab05/requirements.txt') }}
+
+      - name: Instalacja zależności
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt
+
+      - name: Testy jednostkowe
+        run: .venv/bin/pytest -v
+
+      - name: Sprawdzenie sekretu
+        env:
+          API_KEY: ${{ secrets.API_KEY }}
+        run: |
+          if [ -z "$API_KEY" ]; then echo "Brak sekretu API_KEY"; exit 1; fi
+          echo "Sekret API_KEY jest ustawiony: $API_KEY"
+
+      - name: Przygotowanie danych
+        run: .venv/bin/python data_prep.py
+
+      - name: Trening
+        run: .venv/bin/python train.py
+
+      - name: Ewaluacja
+        run: .venv/bin/python evaluate.py
+
+      - name: Zapis modelu jako artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: model
+          path: |
+            lab05/models/model.pkl
+            lab05/results/wyniki.txt
